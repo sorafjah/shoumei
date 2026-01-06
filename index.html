@@ -3,183 +3,222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ロジッククエスト - 図形の証明</title>
+    <title>Logic Quest: 証明の騎士</title>
     <style>
+        /* --- CSS設定: RPG風デザインとiPad最適化 --- */
+        
         :root {
-            --primary-bg: #2c1810;
-            --accent-gold: #d4af37;
-            --text-color: #f4e4bc;
-            --panel-bg: #3d2b1f;
-            --button-bg: #5d4037;
-            --button-hover: #795548;
-            --correct-color: #4caf50;
-            --wrong-color: #f44336;
+            --bg-color: #2c2520; /* ダークブラウンの背景 */
+            --text-color: #f4e4bc; /* 羊皮紙のような文字色 */
+            --accent-color: #e6c15c; /* ゴールド */
+            --danger-color: #e74c3c; /* エラー/攻撃色 */
+            --success-color: #2ecc71; /* 正解色 */
+            --panel-bg: rgba(20, 15, 10, 0.9);
+            --font-main: "Hiragino Mincho ProN", "Yu Mincho", serif;
         }
 
         * {
             box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation; /* ダブルタップズーム防止 */
         }
 
         body {
             margin: 0;
             padding: 0;
-            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
-            background-color: var(--primary-bg);
+            background-color: var(--bg-color);
             color: var(--text-color);
-            overflow: hidden;
+            font-family: var(--font-main);
+            height: 100vh;
             display: flex;
             flex-direction: column;
-            height: 100vh;
+            overflow: hidden;
+            background-image: radial-gradient(circle at center, #3d342b 0%, #1a1614 100%);
         }
 
         /* ヘッダーエリア */
         header {
-            background-color: #1a0f0a;
-            padding: 10px 20px;
-            border-bottom: 3px solid var(--accent-gold);
+            height: 60px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding: 0 20px;
+            border-bottom: 2px solid var(--accent-color);
+            background: rgba(0,0,0,0.5);
+            flex-shrink: 0;
         }
 
-        .game-title {
+        h1 {
             font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--accent-gold);
+            margin: 0;
+            color: var(--accent-color);
             text-shadow: 1px 1px 2px black;
         }
 
-        .status-area {
-            display: flex;
-            gap: 20px;
-            font-size: 0.9rem;
+        .level-indicator {
+            font-size: 1rem;
+            font-weight: bold;
         }
 
-        .hp-bar-container {
-            width: 150px;
-            height: 15px;
-            background-color: #444;
-            border: 1px solid var(--accent-gold);
-            border-radius: 10px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .hp-bar-fill {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(to right, #ff5252, #f44336);
-            transition: width 0.5s ease;
-        }
-
-        /* メインコンテンツエリア */
-        main {
+        /* ゲームメインエリア */
+        #game-container {
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 10px;
-            gap: 10px;
-            overflow-y: auto;
-        }
-
-        /* 問題図エリア */
-        .problem-card {
-            background-color: var(--panel-bg);
-            border: 2px solid var(--accent-gold);
-            border-radius: 8px;
-            padding: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-        }
-
-        .problem-statement {
-            font-size: 1rem;
-            line-height: 1.5;
-            margin-bottom: 10px;
-        }
-
-        .canvas-container {
-            width: 100%;
-            height: 250px;
-            background-color: #fff;
-            border-radius: 4px;
-            display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: flex-start;
+            padding: 10px;
             position: relative;
         }
 
-        svg {
+        /* モンスター（図形）表示エリア */
+        #visual-area {
             width: 100%;
-            height: 100%;
-        }
-
-        .highlight-line {
-            stroke: var(--wrong-color);
-            stroke-width: 4;
-            transition: stroke 0.3s;
-        }
-
-        .highlight-angle {
-            fill: rgba(244, 67, 54, 0.3);
-            stroke: var(--wrong-color);
-            stroke-width: 2;
-        }
-
-        /* ナラティブ（ログ）エリア */
-        .narrative-box {
-            background-color: rgba(0,0,0,0.3);
-            border-left: 4px solid var(--accent-gold);
-            padding: 15px;
-            font-style: italic;
-            min-height: 80px;
+            max-width: 600px;
+            height: 40vh; /* 画面の高さの40% */
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #5a4a3a;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            position: relative;
             display: flex;
+            justify-content: center;
             align-items: center;
         }
 
-        /* 操作エリア */
-        .command-area {
-            background-color: #1a0f0a;
-            border-top: 2px solid var(--accent-gold);
-            padding: 20px;
+        /* SVGのスタイル */
+        svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .shape-line {
+            stroke-width: 3;
+            stroke-linecap: round;
+            fill: none;
+            transition: stroke 0.5s ease, stroke-width 0.5s ease;
+        }
+
+        .shape-label {
+            fill: var(--text-color);
+            font-size: 20px;
+            font-weight: bold;
+            font-family: sans-serif;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+
+        /* 正解時に光るクラス */
+        .highlight-line {
+            stroke: #00ffff !important; /* シアン色に発光 */
+            stroke-width: 5 !important;
+            filter: drop-shadow(0 0 5px #00ffff);
+        }
+        
+        .highlight-angle {
+            stroke: #ff00ff !important; /* マゼンタ色に発光 */
+            stroke-width: 3 !important;
+            fill: rgba(255, 0, 255, 0.2) !important;
+        }
+
+        /* テキストエリア（ナラティブ） */
+        #message-box {
+            width: 100%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            min-height: 80px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .problem-text {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #555;
+            padding-bottom: 3px;
+        }
+
+        /* アクションエリア（選択肢） */
+        #action-area {
+            width: 100%;
+            max-width: 800px;
             display: grid;
             grid-template-columns: 1fr;
             gap: 10px;
+            padding-bottom: 20px;
+        }
+
+        /* iPad横向き以上なら2列表示 */
+        @media (min-width: 600px) {
+            #action-area {
+                grid-template-columns: 1fr 1fr;
+            }
         }
 
         .choice-btn {
-            background-color: var(--button-bg);
+            background: linear-gradient(to bottom, #4e4034, #2c2520);
+            border: 2px solid #6d5d4d;
             color: var(--text-color);
-            border: 1px solid var(--accent-gold);
             padding: 15px;
-            border-radius: 5px;
             font-size: 1rem;
-            text-align: left;
+            border-radius: 8px;
             cursor: pointer;
-            transition: all 0.2s;
+            text-align: left;
+            transition: transform 0.1s, border-color 0.2s;
             display: flex;
             align-items: center;
         }
 
         .choice-btn:active {
             transform: scale(0.98);
-            background-color: var(--button-hover);
+            background: #221d19;
         }
 
-        .choice-btn::before {
-            content: '▶';
+        .choice-btn:hover {
+            border-color: var(--accent-color);
+        }
+
+        .choice-icon {
             margin-right: 10px;
-            color: var(--accent-gold);
+            font-size: 1.2rem;
+            color: var(--accent-color);
         }
 
-        /* モーダル */
-        .modal-overlay {
+        /* アニメーション用クラス */
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+
+        .flash {
+            animation: flash 0.5s;
+        }
+
+        @keyframes flash {
+            0% { background-color: var(--panel-bg); }
+            50% { background-color: rgba(230, 193, 92, 0.3); }
+            100% { background-color: var(--panel-bg); }
+        }
+
+        /* エンディング画面 */
+        #modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.8);
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
             display: none;
             justify-content: center;
             align-items: center;
@@ -187,377 +226,450 @@
         }
 
         .modal-content {
-            background-color: var(--panel-bg);
-            border: 3px solid var(--accent-gold);
+            background: var(--panel-bg);
+            border: 4px solid var(--accent-color);
             padding: 30px;
-            border-radius: 10px;
             text-align: center;
-            max-width: 80%;
+            max-width: 90%;
+            border-radius: 10px;
         }
 
-        .modal-content h2 {
-            color: var(--accent-gold);
-            margin-top: 0;
+        .modal-title {
+            color: var(--accent-color);
+            font-size: 2rem;
+            margin-bottom: 20px;
         }
 
-        .modal-btn {
-            background-color: var(--accent-gold);
-            color: var(--primary-bg);
+        .restart-btn {
+            background: var(--accent-color);
+            color: #000;
             border: none;
-            padding: 10px 30px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
             font-weight: bold;
-            border-radius: 5px;
-            margin-top: 20px;
+            border-radius: 30px;
             cursor: pointer;
+            margin-top: 20px;
         }
 
-        /* 特殊演出 */
-        .shake {
-            animation: shake 0.5s;
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-
-        .finish-flash {
-            animation: flash 1s infinite alternate;
-        }
-
-        @keyframes flash {
-            from { text-shadow: 0 0 5px var(--accent-gold); }
-            to { text-shadow: 0 0 20px var(--accent-gold), 0 0 30px #fff; }
-        }
-
-        @media (min-width: 768px) {
-            .command-area {
-                grid-template-columns: 1fr 1fr;
-            }
+        /* 数式表示調整 */
+        .math-font {
+            font-family: "Times New Roman", serif;
+            font-style: italic;
         }
     </style>
 </head>
 <body>
 
     <header>
-        <div class="game-title">LOGIC QUEST</div>
-        <div class="status-area">
-            <div>MONSTER HP</div>
-            <div class="hp-bar-container">
-                <div id="hp-bar" class="hp-bar-fill"></div>
-            </div>
-        </div>
+        <h1>Logic Quest</h1>
+        <div class="level-indicator" id="level-display">Level 1</div>
     </header>
 
-    <main id="game-main">
-        <div class="problem-card">
-            <div id="problem-text" class="problem-statement">
-                <!-- 問題文がここに入ります -->
-            </div>
-            <div class="canvas-container" id="canvas-container">
-                <!-- SVG図形がここに入ります -->
-            </div>
+    <div id="game-container">
+        <!-- 図形描画エリア -->
+        <div id="visual-area">
+            <svg id="game-svg" viewBox="0 0 400 300">
+                <!-- SVGコンテンツはJSで動的に生成されます -->
+            </svg>
         </div>
 
-        <div id="narrative" class="narrative-box">
-            <!-- キャラクターのセリフが入ります -->
+        <!-- 会話・ナラティブエリア -->
+        <div id="message-box" class="flash-target">
+            <div class="problem-text" id="problem-statement"></div>
+            <div id="narrative-text"></div>
         </div>
-    </main>
 
-    <div id="command-area" class="command-area">
-        <!-- 選択肢ボタンがここに入ります -->
+        <!-- 選択肢ボタンエリア -->
+        <div id="action-area">
+            <!-- ボタンはJSで生成 -->
+        </div>
     </div>
 
-    <div id="modal-overlay" class="modal-overlay">
+    <!-- クリア/ゲームオーバー画面 -->
+    <div id="modal-overlay">
         <div class="modal-content">
-            <h2 id="modal-title">QUEST CLEAR!</h2>
-            <p id="modal-message">論理の力で謎を解き明かした！</p>
-            <button id="modal-btn" class="modal-btn">次のクエストへ</button>
+            <div class="modal-title" id="modal-title">QUEST CLEAR</div>
+            <p id="modal-msg">見事な論理の剣さばきだった！</p>
+            <button class="restart-btn" onclick="game.nextOrRestart()">次へ進む</button>
         </div>
     </div>
 
     <script>
         /**
-         * 問題データ定義
+         * Logic Quest - Game Logic
+         * * ゲームの状態管理、図形の描画、ユーザー入力の処理を行います。
          */
+
+        // --- ゲームデータ定義 ---
+        
         const levels = [
             {
                 id: 1,
-                title: "二等辺三角形の重なり",
-                statement: "図において、$AB=DB$、$AC=DC$ であるとき、$\triangle ABC \equiv \triangle DBC$ であることを証明せよ。",
-                monsterName: "スケルトン・ジオメトリ",
-                monsterHp: 100,
-                svg: `
-                    <svg viewBox="0 0 400 250">
-                        <!-- Points: A(100,50), B(100,200), C(300,125), D(100,50) ... wait, mirrored -->
-                        <path id="line-AB" d="M100,50 L100,200" stroke="#333" stroke-width="2" fill="none" />
-                        <path id="line-AC" d="M100,50 L300,125" stroke="#333" stroke-width="2" fill="none" />
-                        <path id="line-BC" d="M100,200 L300,125" stroke="#333" stroke-width="2" fill="none" />
-                        <path id="line-DB" d="M100,50 L100,200" stroke="#333" stroke-width="2" fill="none" opacity="0" /> <!-- Hidden helper -->
-                        <path id="line-DC" d="M100,200 L300,125" stroke="#333" stroke-width="2" fill="none" opacity="0" /> <!-- Actually mirroring it to make sense -->
-                        
-                        <!-- Redraw for visual -->
-                        <line x1="100" y1="50" x2="300" y2="125" stroke="#333" stroke-width="2" id="geom-AC" />
-                        <line x1="100" y1="200" x2="300" y2="125" stroke="#333" stroke-width="2" id="geom-DC" />
-                        <line x1="100" y1="50" x2="100" y2="200" stroke="#333" stroke-width="2" id="geom-AB-DB" />
-                        <line x1="100" y1="50" x2="300" y2="125" stroke="#333" stroke-width="2" id="geom-AC-DC" />
-                        
-                        <!-- Simple triangle pair -->
-                        <polygon points="100,50 300,125 100,125" fill="none" stroke="#333" stroke-width="2" id="tri1" />
-                        <polygon points="100,200 300,125 100,125" fill="none" stroke="#333" stroke-width="2" id="tri2" />
-                        <line x1="100" y1="50" x2="100" y2="200" stroke="#333" stroke-width="2" />
-                        <line x1="100" y1="125" x2="300" y2="125" stroke="#333" stroke-width="2" id="line-shared" />
-
-                        <text x="80" y="50" font-family="serif" font-size="20">A</text>
-                        <text x="80" y="210" font-family="serif" font-size="20">D</text>
-                        <text x="80" y="135" font-family="serif" font-size="20">B</text>
-                        <text x="310" y="135" font-family="serif" font-size="20">C</text>
-                    </svg>
-                `,
+                title: "岩の巨人の門 (Stone Golem Gate)",
+                problem: "上の図で、AB = AC, DB = DC であるとき、<br>△ABD ≡ △ACD であることを証明せよ。",
+                // 図形の定義 (座標は 400x300 のSVG空間)
+                // 形状: 2つの三角形が背中合わせ(底辺共有)の形 (カイト型)
+                points: {
+                    A: {x: 200, y: 50},
+                    B: {x: 100, y: 150},
+                    C: {x: 300, y: 150},
+                    D: {x: 200, y: 250}
+                },
+                lines: [
+                    // 左側の三角形 (赤系)
+                    {id: "AB", p1: "A", p2: "B", color: "#ff8888"},
+                    {id: "BD", p1: "B", p2: "D", color: "#ff8888"},
+                    // 右側の三角形 (青系)
+                    {id: "AC", p1: "A", p2: "C", color: "#88ccff"},
+                    {id: "CD", p1: "C", p2: "D", color: "#88ccff"},
+                    // 共通辺 (白で強調)
+                    {id: "AD", p1: "A", p2: "D", color: "#ffffff"}
+                ],
+                // 証明のステップ
                 steps: [
                     {
-                        narrative: "まずは、問題文で最初からわかっている『仮定』を確認しよう。1つ目の等しい辺はどれかな？",
+                        narrative: "騎士よ、目の前に「岩の巨人」が立ちはだかっている。<br>まずは奴の弱点（等しい辺）を見つけるのだ。仮定より分かっていることは？",
                         choices: [
-                            { text: "$AB = DB$ (仮定)", correct: true, feedback: "正解！問題文に書いてあるね。", highlight: "geom-AB-DB" },
-                            { text: "$BC = BC$ (共通)", correct: false, feedback: "それは後で使う根拠だ。今は仮定を探そう。" },
-                            { text: "$\angle ABC = \angle DBC$", correct: false, feedback: "角度については何も書かれていないぞ。" }
+                            { text: "AB = AC", correct: true, feedback: "正解！まずは左上の辺と右上の辺が等しい。", highlightIds: ["AB", "AC"] },
+                            { text: "AB = DC", correct: false, feedback: "違う、それは対応する辺ではない。" },
+                            { text: "∠B = ∠C", correct: false, feedback: "角についてはまだ何も言及されていない。" }
                         ]
                     },
                     {
-                        narrative: "よし！2つ目の『仮定』も見つけよう。",
+                        narrative: "鋭い一撃だ！図形が光り始めた。<br>しかし、まだ守りは堅い。もう一つの仮定は何だったか？",
                         choices: [
-                            { text: "$AC = DC$ (仮定)", correct: true, feedback: "その通り！これも問題文に示されている。", highlight: "tri1, tri2" },
-                            { text: "$\angle ACB = \angle DCB$", correct: false, feedback: "見た目は等しそうだが、証拠がないぞ。" }
+                            { text: "∠ABD = ∠ACD", correct: false, feedback: "角が等しいことは証明の結論だ。今はまだ使えない。" },
+                            { text: "DB = DC", correct: true, feedback: "その通り！下の辺同士も等しいことが分かっている。", highlightIds: ["BD", "CD"] },
+                            { text: "AC = BD", correct: false, feedback: "長さが違うように見えるぞ。" }
                         ]
                     },
                     {
-                        narrative: "3つ目の等しい要素を探せ。図の中で、2つの三角形が『重なっている部分』に注目だ！",
+                        narrative: "巨人の装甲にヒビが入った！<br>あと一つ、根拠が必要だ。図形をよく見ろ。2つの三角形が「共有」しているものは？",
                         choices: [
-                            { text: "$BC = BC$ (共通)", correct: true, feedback: "素晴らしい！同じ辺を使っているから当然等しいね。", highlight: "line-shared" },
-                            { text: "$AB = AC$", correct: false, feedback: "この2つが等しいという根拠はないな。" }
+                            { text: "∠ADB = ∠ADC", correct: false, feedback: "見た目で判断してはいけない。" },
+                            { text: "AD = AD (共通)", correct: true, feedback: "見事だ！真ん中の辺は両方の三角形の共通の辺だ。", highlightIds: ["AD"] },
+                            { text: "BC = BC", correct: false, feedback: "BCはそれぞれの三角形の辺ではない。" }
                         ]
                     },
                     {
-                        narrative: "全ての証拠が揃った！トドメの『必殺技（合同条件）』を選べ！",
+                        narrative: "全ての根拠は揃った！<br>とどめだ！この証明で使った「合同条件」を選べ！",
                         choices: [
-                            { text: "3組の辺がそれぞれ等しい", correct: true, feedback: "クリティカルヒット！証明完了だ！", finisher: true },
-                            { text: "2組の辺とその間の角がそれぞれ等しい", correct: false, feedback: "今回は角度を使わずに証明したはずだ。" },
-                            { text: "1組の辺とその両端の角がそれぞれ等しい", correct: false, feedback: "辺の情報が3つあるから、別の条件があるはずだ。" }
+                            { text: "2組の辺とその間の角がそれぞれ等しい", correct: false, feedback: "角については証明していないぞ。" },
+                            { text: "1組の辺とその両端の角がそれぞれ等しい", correct: false, feedback: "角の情報は使っていない。" },
+                            { text: "3組の辺がそれぞれ等しい", correct: true, feedback: "ロジック・バースト！全ての辺が等しいことが証明された！", highlightIds: ["AB", "AC", "BD", "CD", "AD"] }
                         ]
                     }
                 ]
             },
             {
                 id: 2,
-                title: "対頂角と錯角の謎",
-                statement: "図において、$AD$ と $BC$ が点 $O$ で交わっており、$AB // CD$, $AO = DO$ である。このとき、$\triangle ABO \equiv \triangle DCO$ を証明せよ。",
-                monsterName: "パラレル・ゴーレム",
-                monsterHp: 100,
-                svg: `
-                    <svg viewBox="0 0 400 250">
-                        <!-- Points: A(100,50), B(50,125), O(200,125), C(350,125), D(300,200) -->
-                        <line x1="100" y1="50" x2="300" y2="200" stroke="#333" stroke-width="2" id="line-AD" />
-                        <line x1="50" y1="125" x2="350" y2="125" stroke="#333" stroke-width="2" id="line-BC" />
-                        <line x1="100" y1="50" x2="50" y2="125" stroke="#333" stroke-width="2" id="line-AB" />
-                        <line x1="300" y1="200" x2="350" y2="125" stroke="#333" stroke-width="2" id="line-CD" />
-                        
-                        <!-- Angle marks for O -->
-                        <path id="angle-O1" d="M180,125 A20,20 0 0 1 190,117" fill="none" stroke="none" stroke-width="2" />
-                        <path id="angle-O2" d="M220,125 A20,20 0 0 1 210,133" fill="none" stroke="none" stroke-width="2" />
-
-                        <text x="100" y="40" font-family="serif" font-size="20">A</text>
-                        <text x="30" y="135" font-family="serif" font-size="20">B</text>
-                        <text x="195" y="150" font-family="serif" font-size="20">O</text>
-                        <text x="360" y="135" font-family="serif" font-size="20">C</text>
-                        <text x="300" y="225" font-family="serif" font-size="20">D</text>
-                    </svg>
-                `,
+                title: "風の精霊の渓谷 (Wind Spirit Valley)",
+                problem: "上の図で、AB // CD, 点Oは線分ACの中点であるとき、<br>△OAB ≡ △OCD であることを証明せよ。",
+                // 形状: 砂時計型 (対頂角と平行線)
+                points: {
+                    A: {x: 100, y: 50},
+                    B: {x: 50, y: 150},
+                    C: {x: 300, y: 250},
+                    D: {x: 350, y: 150},
+                    O: {x: 200, y: 150} // 交点
+                },
+                lines: [
+                    // 左側の三角形 (赤系)
+                    {id: "AB", p1: "A", p2: "B", color: "#ff8888"},
+                    {id: "AO", p1: "A", p2: "O", color: "#ff8888"},
+                    {id: "BO", p1: "B", p2: "O", color: "#ff8888"},
+                    // 右側の三角形 (青系)
+                    {id: "CD", p1: "C", p2: "D", color: "#88ccff"},
+                    {id: "OC", p1: "O", p2: "C", color: "#88ccff"},
+                    {id: "OD", p1: "O", p2: "D", color: "#88ccff"}
+                ],
                 steps: [
                     {
-                        narrative: "まずは分かっている『仮定』をセットするんだ。辺の長さについて何か書いてあるかな？",
+                        narrative: "風の精霊が竜巻を起こしている。<br>まずは中心点Oに注目せよ。「点OはACの中点」という仮定から言えることは？",
                         choices: [
-                            { text: "$AO = DO$ (仮定)", correct: true, feedback: "正解！これが1つ目の武器だ。", highlight: "line-AD" },
-                            { text: "$AB = CD$", correct: false, feedback: "平行だとは書いてあるが、長さが同じとは限らないぞ。" }
+                            { text: "AB = CD", correct: false, feedback: "それはまだ分からない。" },
+                            { text: "OA = OC", correct: true, feedback: "正解！中点とは、線分を二等分する点のことだ。", highlightIds: ["AO", "OC"] },
+                            { text: "OB = OD", correct: false, feedback: "ACの中点とは書いてあるが、BDの中点とは書いていない。" }
                         ]
                     },
                     {
-                        narrative: "次に、向かい合った角（対頂角）を探せ。点 $O$ のまわりに注目だ！",
+                        narrative: "風が少し止んだ。<br>次は角に注目だ。2本の直線が交わってXのような形になっているとき、必ず等しくなる角（対頂角）はどこだ？",
                         choices: [
-                            { text: "$\angle AOB = \angle DOC$ (対頂角)", correct: true, feedback: "よし！向かい合う角はいつでも等しいね。", highlight: "angle-O1, angle-O2" },
-                            { text: "$\angle ABO = \angle DCO$ (錯角)", correct: false, feedback: "それは平行線の性質だ。今はまず対頂角を言おう。" }
+                            { text: "∠AOB = ∠COD", correct: true, feedback: "その通り！向かい合う角（対頂角）は常に等しい。", highlightAngles: [{p: ["A","O","B"]}, {p: ["C","O","D"]}] },
+                            { text: "∠OAB = ∠ODB", correct: false, feedback: "対応する角ではないし、図形的にも等しくなさそうだ。" },
+                            { text: "∠ABO = ∠DCO", correct: false, feedback: "アルファベットの順序が対応していない。" }
                         ]
                     },
                     {
-                        narrative: "最後の証拠だ。$AB // CD$ という『仮定』を使って、等しい角（錯角）を導き出せ！",
+                        narrative: "核心に近づいている。<br>「AB // CD (平行)」という強力な仮定がある。平行線の性質（錯角）を使って言えることは？",
                         choices: [
-                            { text: "$\angle BAO = \angle CDO$ (平行線の錯角)", correct: true, feedback: "完璧だ！Zの形をイメージすれば錯角が見えるね。", highlight: "line-AB, line-CD" },
-                            { text: "$BO = CO$", correct: false, feedback: "それは結論として導きたいことかもしれないが、今は根拠にならない。" }
+                            { text: "∠AOB = ∠DOC", correct: false, feedback: "それはさっき対頂角で示した。" },
+                            { text: "AB = CD", correct: false, feedback: "平行だからといって長さが等しいとは限らない。" },
+                            { text: "∠OAB = ∠OCD", correct: true, feedback: "見切った！平行線の錯角は等しい（Zの形を探せ）！", highlightAngles: [{p: ["O","A","B"]}, {p: ["O","C","D"]}] }
                         ]
                     },
                     {
-                        narrative: "全ての証拠が集まった！この証明を完成させる『必殺技』はどれだ？",
+                        narrative: "全ての理（ことわり）は揃った。<br>精霊を鎮めるための「合同条件」を唱えよ！",
                         choices: [
-                            { text: "1組の辺とその両端の角がそれぞれ等しい", correct: true, feedback: "トドメだ！クエストクリア！", finisher: true },
-                            { text: "2組の辺とその間の角がそれぞれ等しい", correct: false, feedback: "今回は辺を1つ、角を2つ使ったはずだ。" },
-                            { text: "3組の辺がそれぞれ等しい", correct: false, feedback: "角度を2つも使ったのだから、この条件ではないはず。" }
+                            { text: "3組の辺がそれぞれ等しい", correct: false, feedback: "辺の情報は1つしか使っていない。" },
+                            { text: "1組の辺とその両端の角がそれぞれ等しい", correct: true, feedback: "ロジック・エクストリーム！1つの辺と、その両側の角が揃った！", highlightIds: ["AO", "OC", "AB", "CD"] },
+                            { text: "2組の辺とその間の角がそれぞれ等しい", correct: false, feedback: "辺は1組しか分かっていない。" }
                         ]
                     }
                 ]
             }
         ];
 
-        /**
-         * ゲーム状態管理
-         */
-        let currentLevelIndex = 0;
-        let currentStepIndex = 0;
-        let monsterHp = 100;
+        // --- ゲームエンジン ---
 
-        const hpBar = document.getElementById('hp-bar');
-        const problemText = document.getElementById('problem-text');
-        const canvasContainer = document.getElementById('canvas-container');
-        const narrativeBox = document.getElementById('narrative');
-        const commandArea = document.getElementById('command-area');
-        const modalOverlay = document.getElementById('modal-overlay');
-        const modalTitle = document.getElementById('modal-title');
-        const modalMessage = document.getElementById('modal-message');
-        const modalBtn = document.getElementById('modal-btn');
+        const Game = {
+            currentLevelIndex: 0,
+            currentStepIndex: 0,
+            svgContainer: document.getElementById('game-svg'),
+            narrativeEl: document.getElementById('narrative-text'),
+            problemEl: document.getElementById('problem-statement'),
+            actionsEl: document.getElementById('action-area'),
+            levelDisplay: document.getElementById('level-display'),
+            messageBox: document.getElementById('message-box'),
 
-        /**
-         * 初期化
-         */
-        function initGame() {
-            loadLevel(0);
-            
-            modalBtn.onclick = () => {
-                modalOverlay.style.display = 'none';
-                if (currentLevelIndex < levels.length) {
-                    loadLevel(currentLevelIndex);
-                } else {
-                    // 全クリア
-                    currentLevelIndex = 0;
-                    loadLevel(0);
-                }
-            };
-        }
+            // 初期化
+            init: function() {
+                this.loadLevel(0);
+            },
 
-        /**
-         * レベルの読み込み
-         */
-        function loadLevel(index) {
-            currentLevelIndex = index;
-            currentStepIndex = 0;
-            const level = levels[index];
-            
-            monsterHp = 100;
-            updateHpBar();
-            
-            problemText.innerHTML = `<strong>QUEST ${level.id}: ${level.title}</strong><br>${level.statement}`;
-            canvasContainer.innerHTML = level.svg;
-            
-            showStep();
-        }
+            // レベルのロード
+            loadLevel: function(index) {
+                this.currentLevelIndex = index;
+                this.currentStepIndex = 0;
+                const level = levels[index];
 
-        /**
-         * ステップの表示
-         */
-        function showStep() {
-            const level = levels[currentLevelIndex];
-            const step = level.steps[currentStepIndex];
-            
-            narrativeBox.innerText = step.narrative;
-            commandArea.innerHTML = '';
-            
-            step.choices.forEach(choice => {
-                const btn = document.createElement('button');
-                btn.className = 'choice-btn';
-                btn.innerHTML = `<span>${choice.text}</span>`;
-                btn.onclick = () => handleChoice(choice);
-                commandArea.appendChild(btn);
-            });
-        }
-
-        /**
-         * 選択肢のハンドリング
-         */
-        function handleChoice(choice) {
-            if (choice.correct) {
-                // 正解の演出
-                const level = levels[currentLevelIndex];
-                const totalSteps = level.steps.length;
+                // 表示更新
+                this.levelDisplay.textContent = level.title;
+                this.problemEl.innerHTML = `<span class="math-font">Quest:</span> ${level.problem}`;
                 
-                // ダメージ計算
-                const damage = 100 / totalSteps;
-                monsterHp -= damage;
-                if (monsterHp < 0) monsterHp = 0;
-                updateHpBar();
+                // SVG描画
+                this.renderVisuals(level);
 
-                // 視覚的フィードバック（図形強調）
-                if (choice.highlight) {
-                    const ids = choice.highlight.split(', ');
-                    ids.forEach(id => {
-                        const el = document.getElementById(id);
-                        if (el) {
-                            el.style.stroke = "var(--correct-color)";
-                            el.style.strokeWidth = "5px";
-                            if (el.tagName === 'path' && el.getAttribute('fill') === 'none') {
-                                el.style.strokeOpacity = "1";
-                            }
-                            if (el.tagName === 'polygon') {
-                                el.style.fill = "rgba(76, 175, 80, 0.2)";
-                            }
-                        }
+                // ステップ実行
+                this.runStep();
+            },
+
+            // SVG描画処理
+            renderVisuals: function(level) {
+                this.svgContainer.innerHTML = ''; // クリア
+
+                // 線を描画
+                level.lines.forEach(line => {
+                    const p1 = level.points[line.p1];
+                    const p2 = level.points[line.p2];
+                    
+                    const lineEl = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    lineEl.setAttribute("x1", p1.x);
+                    lineEl.setAttribute("y1", p1.y);
+                    lineEl.setAttribute("x2", p2.x);
+                    lineEl.setAttribute("y2", p2.y);
+                    lineEl.setAttribute("class", "shape-line");
+                    lineEl.setAttribute("id", `line_${line.id}`); // ID付与 (highlight用)
+                    // 線ごとの色を指定（デフォルトはベージュ系）
+                    lineEl.setAttribute("stroke", line.color || "#a09080");
+                    
+                    this.svgContainer.appendChild(lineEl);
+                });
+
+                // 点のラベルを描画
+                for (const [key, val] of Object.entries(level.points)) {
+                    const textEl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    // 少し外側にずらすロジック（簡易）
+                    let offsetX = 0;
+                    let offsetY = 0;
+                    if (val.y < 100) offsetY = -15; else offsetY = 25;
+                    if (val.x < 100) offsetX = -15; else if (val.x > 300) offsetX = 15;
+
+                    textEl.setAttribute("x", val.x + offsetX);
+                    textEl.setAttribute("y", val.y + offsetY);
+                    textEl.setAttribute("class", "shape-label");
+                    textEl.textContent = key;
+                    this.svgContainer.appendChild(textEl);
+                }
+            },
+
+            // 現在のステップを実行
+            runStep: function() {
+                const level = levels[this.currentLevelIndex];
+                const step = level.steps[this.currentStepIndex];
+
+                // ナラティブ表示
+                this.narrativeEl.innerHTML = step.narrative;
+
+                // 選択肢ボタン生成
+                this.actionsEl.innerHTML = '';
+                step.choices.forEach((choice, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.innerHTML = `<span class="choice-icon">▶</span> ${choice.text}`;
+                    btn.onclick = () => this.checkAnswer(choice);
+                    this.actionsEl.appendChild(btn);
+                });
+            },
+
+            // 答え合わせ
+            checkAnswer: function(choice) {
+                if (choice.correct) {
+                    this.handleCorrect(choice);
+                } else {
+                    this.handleIncorrect(choice);
+                }
+            },
+
+            // 正解時の処理
+            handleCorrect: function(choice) {
+                // UIフィードバック
+                this.narrativeEl.innerHTML = `<span style="color:var(--success-color)">【正解】</span> ${choice.feedback}`;
+                this.messageBox.classList.add('flash');
+                setTimeout(() => this.messageBox.classList.remove('flash'), 500);
+
+                // 図形のハイライト処理
+                if (choice.highlightIds) {
+                    choice.highlightIds.forEach(id => {
+                        const el = document.getElementById(`line_${id}`);
+                        if (el) el.classList.add('highlight-line');
                     });
                 }
 
-                // セリフ更新
-                narrativeBox.innerText = choice.feedback;
-                
-                // 次のステップへ
-                currentStepIndex++;
-                if (currentStepIndex < level.steps.length) {
-                    setTimeout(showStep, 1000);
-                } else {
-                    // クエストクリア
-                    setTimeout(showClearModal, 1000);
+                // 角のハイライト処理（簡易的な円弧描画）
+                if (choice.highlightAngles) {
+                    const level = levels[this.currentLevelIndex];
+                    choice.highlightAngles.forEach(angleObj => {
+                        this.drawAngleHighlight(level.points, angleObj.p);
+                    });
                 }
-            } else {
-                // 不正解の演出
-                narrativeBox.innerText = choice.feedback;
-                document.getElementById('game-main').classList.add('shake');
+
+                // ボタンを無効化して「次へ」ボタンを表示、または次のステップへ自動遷移の準備
+                this.actionsEl.innerHTML = '';
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'choice-btn';
+                nextBtn.style.textAlign = 'center';
+                nextBtn.style.justifyContent = 'center';
+                nextBtn.style.background = 'var(--accent-color)';
+                nextBtn.style.color = '#000';
+                nextBtn.innerText = '次へ進む';
+                
+                nextBtn.onclick = () => {
+                    this.currentStepIndex++;
+                    if (this.currentStepIndex < levels[this.currentLevelIndex].steps.length) {
+                        this.runStep();
+                    } else {
+                        this.levelClear();
+                    }
+                };
+                this.actionsEl.appendChild(nextBtn);
+            },
+
+            // 角のハイライトを描画するヘルパー関数
+            drawAngleHighlight: function(points, pNames) {
+                // pNames = ["A", "O", "B"] (Oが中心)
+                const p1 = points[pNames[0]];
+                const center = points[pNames[1]];
+                const p2 = points[pNames[2]];
+
+                // ベクトル計算
+                const dx1 = p1.x - center.x;
+                const dy1 = p1.y - center.y;
+                const dx2 = p2.x - center.x;
+                const dy2 = p2.y - center.y;
+
+                // 角度計算 (ラジアン)
+                const angle1 = Math.atan2(dy1, dx1);
+                const angle2 = Math.atan2(dy2, dx2);
+
+                // SVG Path (円弧)
+                // 半径
+                const r = 30;
+                
+                // SVGのArcコマンド: A rx ry x-axis-rotation large-arc-flag sweep-flag x y
+                // 始点
+                const startX = center.x + r * Math.cos(angle1);
+                const startY = center.y + r * Math.sin(angle1);
+                // 終点
+                const endX = center.x + r * Math.cos(angle2);
+                const endY = center.y + r * Math.sin(angle2);
+
+                // 描画
+                const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                
+                // Pathで扇形を描く
+                // 角度差が小さい方向を自動で選ぶロジック（簡易）
+                let largeArcFlag = 0;
+                // 角度を正規化して差分を取るなどの処理は省略し、簡易的に描画
+                // ここでは2点間の角度差に応じて描く
+                
+                const pathData = `M ${center.x} ${center.y} L ${startX} ${startY} A ${r} ${r} 0 0 ${angle2 > angle1 ? 1 : 0} ${endX} ${endY} Z`;
+
+                pathEl.setAttribute("d", pathData);
+                pathEl.setAttribute("class", "highlight-angle");
+                this.svgContainer.appendChild(pathEl);
+            },
+
+            // 不正解時の処理
+            handleIncorrect: function(choice) {
+                const prevText = this.narrativeEl.innerHTML;
+                this.narrativeEl.innerHTML = `<span style="color:var(--danger-color)">【ミス】</span> ${choice.feedback}`;
+                
+                // 画面を揺らす
+                this.messageBox.classList.add('shake');
                 setTimeout(() => {
-                    document.getElementById('game-main').classList.remove('shake');
+                    this.messageBox.classList.remove('shake');
+                    // 少し待って元のテキストに戻すか、ユーザーがもう一度選べるようにする
+                    // ここではテキストはそのままにしておく
                 }, 500);
+            },
+
+            // レベルクリア処理
+            levelClear: function() {
+                const modal = document.getElementById('modal-overlay');
+                const title = document.getElementById('modal-title');
+                const msg = document.getElementById('modal-msg');
+                const btn = document.querySelector('.restart-btn');
+
+                modal.style.display = 'flex';
+                
+                if (this.currentLevelIndex < levels.length - 1) {
+                    title.textContent = "LEVEL COMPLETE";
+                    msg.textContent = "このエリアの謎は解けた。次のエリアへ進もう。";
+                    btn.textContent = "次のレベルへ";
+                    btn.onclick = () => {
+                        modal.style.display = 'none';
+                        this.loadLevel(this.currentLevelIndex + 1);
+                    };
+                } else {
+                    title.textContent = "ALL CLEAR!";
+                    msg.innerHTML = "おめでとう！君は論理の騎士として認められた。<br>全ての証明を完成させた！";
+                    btn.textContent = "最初から遊ぶ";
+                    btn.onclick = () => {
+                        modal.style.display = 'none';
+                        this.loadLevel(0);
+                    };
+                }
+            },
+            
+            // 強制的に次へ（デバッグ用・またはモーダルからの呼び出し）
+            nextOrRestart: function() {
+                // 上記のonclickで上書きされるため、ここは空でも良いが安全策
+                const modal = document.getElementById('modal-overlay');
+                modal.style.display = 'none';
+                if (this.currentLevelIndex < levels.length - 1) {
+                     this.loadLevel(this.currentLevelIndex + 1);
+                } else {
+                     this.loadLevel(0);
+                }
             }
-        }
+        };
 
-        /**
-         * HPバーの更新
-         */
-        function updateHpBar() {
-            hpBar.style.width = monsterHp + '%';
-        }
-
-        /**
-         * クリアモーダルの表示
-         */
-        function showClearModal() {
-            currentLevelIndex++;
-            if (currentLevelIndex < levels.length) {
-                modalTitle.innerText = "QUEST CLEAR!";
-                modalMessage.innerText = "見事な論理だ！モンスターを撃破した！";
-                modalBtn.innerText = "次のクエストへ";
-            } else {
-                modalTitle.innerText = "ALL QUESTS CLEAR!";
-                modalMessage.innerText = "君は真の「論理の騎士」となった！\n図形の証明をマスターしたぞ！";
-                modalBtn.innerText = "最初から遊ぶ";
-            }
-            modalOverlay.style.display = 'flex';
-        }
-
-        // 起動
-        window.onload = initGame;
+        // ゲーム開始
+        window.onload = function() {
+            Game.init();
+        };
 
     </script>
 </body>
